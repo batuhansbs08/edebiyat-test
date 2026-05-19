@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yapay Zeka Destekli Edebiyat Soru Üretici</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f172a, #1e1b4b, #312e81);
+      color: #ffffff;
+      padding: 30px;
+    }
+
+    .container {
+      max-width: 1150px;
+      margin: auto;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 35px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 10px 18px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      margin-bottom: 18px;
+      color: #c7d2fe;
+      font-size: 14px;
+    }
+
+    h1 {
+      font-size: 44px;
+      margin-bottom: 14px;
+    }
+
+    .hero p {
+      color: #cbd5e1;
+      max-width: 760px;
+      margin: auto;
+      line-height: 1.6;
+      font-size: 17px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel, .question-card, .info-box {
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(12px);
+    }
+
+    .panel {
+      padding: 24px;
+      position: sticky;
+      top: 20px;
+    }
+
+    .panel h2 {
+      margin-bottom: 6px;
+      font-size: 24px;
+    }
+
+    .panel .small {
+      color: #cbd5e1;
+      margin-bottom: 24px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 9px;
+      font-weight: bold;
+      color: #e0e7ff;
+      font-size: 14px;
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      background: rgba(15, 23, 42, 0.9);
+      color: white;
+      outline: none;
+      margin-bottom: 18px;
+      font-size: 15px;
+    }
+
+    .grade-buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .grade-btn {
+      padding: 12px 8px;
+      border: 0;
+      border-radius: 14px;
+      color: white;
+      background: rgba(255, 255, 255, 0.12);
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.2s;
+    }
+
+    .grade-btn:hover {
+      background: rgba(129, 140, 248, 0.45);
+    }
+
+    .grade-btn.active {
+      background: #6366f1;
+      box-shadow: 0 10px 25px rgba(99, 102, 241, 0.35);
+    }
+
+    .main-btn, .copy-btn, .print-btn {
+      width: 100%;
+      border: 0;
+      border-radius: 15px;
+      padding: 15px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 15px;
+      transition: 0.2s;
+    }
+
+    .main-btn {
+      color: white;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      margin-top: 8px;
+    }
+
+    .main-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 30px rgba(99, 102, 241, 0.35);
+    }
+
+    .side-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .copy-btn, .print-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 13px;
+    }
+
+    .copy-btn:hover, .print-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .topic-box {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 17px;
+      padding: 15px;
+      margin-bottom: 18px;
+      color: #cbd5e1;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .result-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 16px;
+    }
+
+    .result-top h2 {
+      font-size: 28px;
+    }
+
+    .result-top p {
+      color: #cbd5e1;
+      margin-top: 5px;
+    }
+
+    .question-list {
+      display: grid;
+      gap: 15px;
+    }
+
+    .question-card {
+      padding: 20px;
+      animation: fadeIn 0.25s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .question-head {
+      display: flex;
+      gap: 13px;
+      align-items: flex-start;
+    }
+
+    .number {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: rgba(99, 102, 241, 0.35);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tag {
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #e0e7ff;
+    }
+
+    .tag.green {
+      background: rgba(16, 185, 129, 0.22);
+      color: #bbf7d0;
+    }
+
+    .tag.purple {
+      background: rgba(139, 92, 246, 0.22);
+      color: #ddd6fe;
+    }
+
+    .question-text {
+      white-space: pre-line;
+      color: #f8fafc;
+      line-height: 1.6;
+      font-size: 16px;
+    }
+
+    .answer {
+      display: none;
+      margin-top: 14px;
+      padding: 13px;
+      border-radius: 14px;
+      background: rgba(34, 197, 94, 0.13);
+      border: 1px solid rgba(34, 197, 94, 0.22);
+      color: #dcfce7;
+      line-height: 1.5;
+    }
+
+    .answer.show {
+      display: block;
+    }
+
+    .answer-btn {
+      margin-top: 14px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.10);
+      color: white;
+      cursor: pointer;
+    }
+
+    .answer-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .info-box {
+      margin-top: 20px;
+      padding: 18px;
+      color: #fde68a;
+      background: rgba(251, 191, 36, 0.10);
+      border-color: rgba(251, 191, 36, 0.22);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    @media (max-width: 850px) {
+      body {
+        padding: 18px;
+      }
+
+      h1 {
+        font-size: 34px;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        position: static;
+      }
+
+      .result-top {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+
+    @media print {
+      body {
+        background: white;
+        color: black;
+        padding: 20px;
+      }
+
+      .hero, .panel, .info-box, .answer-btn, .side-actions {
+        display: none !important;
+      }
+
+      .layout {
+        display: block;
+      }
+
+      .question-card {
+        background: white;
+        color: black;
+        border: 1px solid #ddd;
+        box-shadow: none;
+        break-inside: avoid;
+      }
+
+      .question-text, .result-top p, .result-top h2 {
+        color: black;
+      }
+
+      .tag {
+        color: black;
+        border: 1px solid #ddd;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <div class="badge">✨ Yapay zeka mantığıyla çalışan edebiyat soru üretici</div>
+      <h1>Edebiyat Soru Üretici</h1>
+      <p>
+        9, 10, 11 ve 12. sınıflar için sınıf seviyesine uygun rastgele sorular üretir.
+        Gerçek API kullanmaz; konu, soru kalıbı ve cevap havuzlarını birleştirerek her seferinde farklı sorular oluşturur.
+      </p>
+    </section>
+
+    <main class="layout">
+      <aside class="panel">
+        <h2>Ayarlar</h2>
+        <p class="small">Sınıfı, soru tipini, zorluk seviyesini ve soru sayısını seç.</p>
+
+        <label>Sınıf seç</label>
+        <div class="grade-buttons">
+          <button class="grade-btn active" data-grade="9">9</button>
+          <button class="grade-btn" data-grade="10">10</button>
+          <button class="grade-btn" data-grade="11">11</button>
+          <button class="grade-btn" data-grade="12">12</button>
+        </div>
+
+        <label for="questionType">Soru tipi</label>
+        <select id="questionType">
+          <option value="mixed">Karışık</option>
+          <option value="test">Çoktan seçmeli</option>
+          <option value="classic">Klasik / Kısa cevap</option>
+          <option value="comment">Yorumlama</option>
+          <option value="truefalse">Doğru / Yanlış</option>
+        </select>
+
+        <label for="difficulty">Zorluk seviyesi</label>
+        <select id="difficulty">
+          <option value="Kolay">Kolay</option>
+          <option value="Orta" selected>Orta</option>
+          <option value="Zor">Zor</option>
+        </select>
+
+        <label for="questionCount">Soru sayısı</label>
+        <input id="questionCount" type="number" min="3" max="20" value="8" />
+
+        <div class="topic-box" id="topicPreview"></div>
+
+        <button class="main-btn" onclick="generateQuestions()">Yeni Sorular Üret</button>
+        <div class="side-actions">
+          <button class="copy-btn" onclick="copyQuestions()">Kopyala</button>
+          <button class="print-btn" onclick="window.print()">Yazdır</button>
+        </div>
+      </aside>
+
+      <section>
+        <div class="result-top">
+          <div>
+            <h2>Üretilen Sorular</h2>
+            <p id="resultInfo">9. sınıf için sorular hazır.</p>
+          </div>
+        </div>
+
+        <div class="question-list" id="questionList"></div>
+
+        <div class="info-box">
+          <strong>Proje açıklaması:</strong> Bu sistem gerçek API kullanmadan, yapay zeka mantığını taklit eden bir soru üretim algoritmasıyla çalışır. Seçilen sınıf, konu, soru türü ve zorluk seviyesine göre her tıklamada farklı soru kombinasyonları oluşturur.
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    let selectedGrade = "9";
+
+    const data = {
+      "9": {
+        topics: [
+          "edebiyatın güzel sanatlarla ilişkisi",
+          "metin türleri",
+          "şiirde ahenk unsurları",
+          "hikaye türü",
+          "masal ve fabl",
+          "destan",
+          "roman türü",
+          "tiyatro türü"
+        ],
+        names: ["Sait Faik Abasıyanık", "Ömer Seyfettin", "Yaşar Kemal", "Orhan Veli Kanık", "Karacaoğlan"]
+      },
+      "10": {
+        topics: [
+          "İslamiyet öncesi Türk edebiyatı",
+          "sözlü edebiyat dönemi",
+          "geçiş dönemi eserleri",
+          "Divan edebiyatı",
+          "halk edebiyatı",
+          "Dede Korkut Hikayeleri",
+          "koşuk, sagu ve sav",
+          "mesnevi nazım biçimi"
+        ],
+        names: ["Kaşgarlı Mahmut", "Yusuf Has Hacip", "Yunus Emre", "Fuzuli", "Baki"]
+      },
+      "11": {
+        topics: [
+          "Tanzimat edebiyatı",
+          "Servetifünun edebiyatı",
+          "Fecriati topluluğu",
+          "Milli Edebiyat dönemi",
+          "roman ve hikayede Batılılaşma",
+          "tiyatro türünün gelişimi",
+          "makale ve eleştiri",
+          "gazete çevresinde gelişen edebiyat"
+        ],
+        names: ["Namık Kemal", "Şinasi", "Recaizade Mahmut Ekrem", "Halit Ziya Uşaklıgil", "Ömer Seyfettin"]
+      },
+      "12": {
+        topics: [
+          "Cumhuriyet Dönemi Türk edebiyatı",
+          "Garip akımı",
+          "İkinci Yeni şiiri",
+          "toplumcu gerçekçi edebiyat",
+          "modernist roman",
+          "postmodern anlatım teknikleri",
+          "deneme türü",
+          "söylev türü"
+        ],
+        names: ["Orhan Veli Kanık", "Cemal Süreya", "Turgut Uyar", "Yaşar Kemal", "Oğuz Atay", "Adalet Ağaoğlu"]
+      }
+    };
+
+    const testOptions = [
+      ["Dönemin sanat anlayışını yansıtması", "Yalnızca sayısal verilerden oluşması", "Dil ve anlatım özellikleri taşıması", "Toplumun kültürel yapısından etkilenmesi"],
+      ["Eser", "Sanatçı", "Tema", "Laboratuvar"],
+      ["Anlatıcı", "Üslup", "Nazım birimi", "Kimyasal formül"],
+      ["Duygu ve düşünceleri aktarması", "Bilimsel deney sonucu olması", "Estetik kaygı taşıması", "Dil ile oluşturulması"]
+    ];
+
+    const templates = {
+      classic: [
+        "{topic} konusunu kısaca açıklayınız.",
+        "{topic} ile ilgili iki önemli özellik yazınız.",
+        "{topic} konusunun Türk edebiyatındaki yerini belirtiniz.",
+        "{topic} hakkında bir örnek vererek açıklama yapınız.",
+        "{topic} konusunun edebi metinlerde nasıl kullanıldığını açıklayınız."
+      ],
+      comment: [
+        "Bir edebi metinde {topic} konusunun etkileri nasıl anlaşılır? Yorumlayınız.",
+        "{topic} konusunun okuyucu üzerindeki etkisini açıklayınız.",
+        "{topic} ile toplumun yaşadığı dönem arasında nasıl bir bağ kurulabilir?",
+        "{topic} konusunu günümüz edebiyatı açısından değerlendiriniz.",
+        "{topic} konusunun bir eserin anlam dünyasına katkısını yorumlayınız."
+      ],
+      truefalse: [
+        "{topic}, edebi metinlerin dil ve anlatım özellikleriyle ilişkilendirilebilir. Doğru mu, yanlış mı? Açıklayınız.",
+        "{topic}, yalnızca tek bir edebiyat döneminde görülen bir konudur. Doğru mu, yanlış mı?",
+        "{topic}, edebiyat tarihi içinde dönem özellikleriyle birlikte değerlendirilebilir. Doğru mu, yanlış mı?",
+        "{topic}, sanatçıların yaşadığı sosyal çevreden etkilenebilir. Doğru mu, yanlış mı?"
+      ]
+    };
+
+    function randomItem(array) {
+      return array[Math.floor(Math.random() * array.length)];
+    }
+
+    function shuffle(array) {
+      return [...array].sort(() => Math.random() - 0.5);
+    }
+
+    function makeTestQuestion(topic, gradeInfo, difficulty) {
+      const wrongSet = randomItem(testOptions);
+      const correctAnswer = `${topic} ile ilgili temel özellikleri barındırması`;
+      const options = shuffle([...wrongSet, correctAnswer]).slice(0, 5);
+      const correctIndex = options.indexOf(correctAnswer);
+      const letters = ["A", "B", "C", "D", "E"];
+
+      const stemList = [
+        `Aşağıdakilerden hangisi ${topic} konusu ile doğrudan ilişkilidir?`,
+        `${topic} hakkında verilen bilgilerden hangisi doğrudur?`,
+        `${randomItem(gradeInfo.names)} üzerinden düşünüldüğünde ${topic} konusu hangi özellikle açıklanabilir?`,
+        `${difficulty} düzeyde hazırlanan bu soruda ${topic} için en uygun seçenek hangisidir?`
+      ];
+
+      const question = randomItem(stemList) + "\n" + options.map((opt, i) => `${letters[i]}) ${opt}`).join("\n");
+
+      return {
+        text: question,
+        answer: `Doğru cevap: ${letters[correctIndex]}. Çünkü bu seçenek ${topic} konusuyla doğrudan ilişkilidir.`
+      };
+    }
+
+    function makeNonTestQuestion(type, topic, gradeInfo, difficulty) {
+      let selectedType = type;
+      if (selectedType === "mixed") {
+        selectedType = randomItem(["classic", "comment", "truefalse", "test"]);
+      }
+
+      if (selectedType === "test") {
+        return makeTestQuestion(topic, gradeInfo, difficulty);
+      }
+
+      let text = randomItem(templates[selectedType]).replaceAll("{topic}", topic);
+
+      if (Math.random() > 0.55) {
+        text += `\nEk görev: Cevabınızda ${randomItem(gradeInfo.names)} üzerinden kısa bir örnek veriniz.`;
+      }
+
+      if (difficulty === "Zor") {
+        text += "\nAyrıca cevabınızda dönem, sanatçı ve eser ilişkisine de değininiz.";
+      }
+
+      const answerPool = {
+        classic: `${topic} konusu, edebiyatın dönem, tür, sanatçı ve metin özellikleriyle birlikte incelenen önemli başlıklardan biridir. Cevapta tanım, özellik ve örnek bulunmalıdır.`,
+        comment: `Yorumda ${topic} konusunun metne kattığı anlam, okuyucu üzerindeki etkisi ve dönemin sosyal-kültürel yapısıyla ilişkisi açıklanmalıdır.`,
+        truefalse: `Cevap, verilen yargıya göre açıklanmalıdır. Genellikle ${topic} edebiyat tarihi, dönem özellikleri ve metin incelemesiyle ilişkilendirilebilir.`
+      };
+
+      return {
+        text,
+        answer: answerPool[selectedType]
+      };
+    }
+
+    function readableType(type) {
+      const names = {
+        mixed: "Karışık",
+        test: "Çoktan seçmeli",
+        classic: "Klasik / Kısa cevap",
+        comment: "Yorumlama",
+        truefalse: "Doğru / Yanlış"
+      };
+      return names[type];
+    }
+
+    function generateQuestions() {
+      const questionList = document.getElementById("questionList");
+      const questionType = document.getElementById("questionType").value;
+      const difficulty = document.getElementById("difficulty").value;
+      let count = Number(document.getElementById("questionCount").value);
+
+      if (count < 3) count = 3;
+      if (count > 20) count = 20;
+
+      const gradeInfo = data[selectedGrade];
+      questionList.innerHTML = "";
+
+      for (let i = 1; i <= count; i++) {
+        const topic = randomItem(gradeInfo.topics);
+        const generated = makeNonTestQuestion(questionType, topic, gradeInfo, difficulty);
+
+        const card = document.createElement("div");
+        card.className = "question-card";
+        card.innerHTML = `
+          <div class="question-head">
+            <div class="number">${i}</div>
+            <div>
+              <div class="tags">
+                <span class="tag">${selectedGrade}. Sınıf</span>
+                <span class="tag purple">${readableType(questionType)}</span>
+                <span class="tag green">${difficulty}</span>
+                <span class="tag">${topic}</span>
+              </div>
+              <div class="question-text">${generated.text}</div>
+              <button class="answer-btn" onclick="toggleAnswer(this)">Cevabı Göster / Gizle</button>
+              <div class="answer">${generated.answer}</div>
+            </div>
+          </div>
+        `;
+        questionList.appendChild(card);
+      }
+
+      document.getElementById("resultInfo").textContent = `${selectedGrade}. sınıf · ${readableType(questionType)} · ${difficulty} seviye · ${count} soru üretildi.`;
+    }
+
+    function toggleAnswer(button) {
+      const answer = button.nextElementSibling;
+      answer.classList.toggle("show");
+    }
+
+    function copyQuestions() {
+      const cards = document.querySelectorAll(".question-card");
+      let text = `Edebiyat Soru Üretici - ${selectedGrade}. Sınıf\n\n`;
+
+      cards.forEach((card, index) => {
+        const question = card.querySelector(".question-text").innerText;
+        const answer = card.querySelector(".answer").innerText;
+        text += `${index + 1}) ${question}\nCevap: ${answer}\n\n`;
+      });
+
+      navigator.clipboard.writeText(text).then(() => {
+        alert("Sorular ve cevaplar kopyalandı.");
+      });
+    }
+
+    function updateTopicPreview() {
+      const preview = document.getElementById("topicPreview");
+      preview.innerHTML = `<strong>${selectedGrade}. sınıf örnek konular:</strong><br>${data[selectedGrade].topics.slice(0, 5).join(", ")}...`;
+    }
+
+    document.querySelectorAll(".grade-btn").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".grade-btn").forEach(btn => btn.classList.remove("active"));
+        button.classList.add("active");
+        selectedGrade = button.dataset.grade;
+        updateTopicPreview();
+        generateQuestions();
+      });
+    });
+
+    updateTopicPreview();
+    generateQuestions();
+  </script>
+</body>
+</html>
